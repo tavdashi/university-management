@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academix — University Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mint:#7ecec4; --mint-light:#b8e8e3; --mint-pale:#e8f7f6;
+  --cream:#faf8f3; --warm:#f5ede0; --sand:#e8d9c4;
+  --terracotta:#d4845a; --terracotta-light:#f0b99a;
+  --forest:#3d6b5e; --dark:#1e2d2a; --text:#2c3e38; --text-muted:#7a9490; --white:#fff;
+  --shadow-sm:0 2px 12px rgba(62,107,94,.08); --shadow-md:0 8px 32px rgba(62,107,94,.12); --shadow-lg:0 20px 60px rgba(62,107,94,.18);
+  --radius:16px; --radius-sm:10px; --radius-lg:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden;min-height:100vh;}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;z-index:1000;background:linear-gradient(135deg,#1e2d2a 0%,#3d6b5e 50%,#2a4a40 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+#loginScreen.hidden{display:none;}
+.login-card{background:var(--white);border-radius:var(--radius-lg);padding:40px 36px;width:100%;max-width:420px;box-shadow:var(--shadow-lg);animation:slideUp .35s ease;}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+.login-logo-icon{width:48px;height:48px;background:var(--forest);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.login-logo-text{font-family:'DM Serif Display',serif;font-size:26px;color:var(--dark);}
+.login-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.login-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--dark);margin-bottom:6px;}
+.login-desc{font-size:13px;color:var(--text-muted);margin-bottom:22px;}
+.login-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.role-card{padding:14px;border-radius:12px;border:2px solid var(--sand);cursor:pointer;transition:all .2s;text-align:center;}
+.role-card:hover{border-color:var(--mint);background:var(--mint-pale);}
+.role-card.selected{border-color:var(--forest);background:var(--mint-pale);box-shadow:0 0 0 3px rgba(126,206,196,.25);}
+.role-icon{font-size:24px;margin-bottom:6px;}
+.role-name{font-size:13px;font-weight:700;color:var(--dark);}
+.role-hint{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:13px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:12px;font-weight:600;color:var(--text-muted);}
+.form-input{padding:11px 14px;border:1.5px solid var(--sand);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--white);transition:all .2s;outline:none;width:100%;}
+.form-input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(126,206,196,.2);}
+select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 7l3 3 3-3' stroke='%237a9490' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px;appearance:none;}
+.login-hint{font-size:11px;color:var(--text-muted);background:var(--warm);border-radius:8px;padding:10px 12px;margin-bottom:16px;line-height:1.7;}
+.login-hint code{background:var(--sand);padding:1px 5px;border-radius:4px;font-size:11px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn-primary{background:var(--forest);color:var(--white);box-shadow:0 4px 14px rgba(61,107,94,.3);}
+.btn-primary:hover{background:var(--dark);transform:translateY(-1px);}
+.btn-mint{background:var(--mint);color:var(--forest);box-shadow:0 4px 14px rgba(126,206,196,.3);}
+.btn-mint:hover{background:var(--mint-light);}
+.btn-outline{background:transparent;color:var(--forest);border:1.5px solid var(--mint);}
+.btn-outline:hover{background:var(--mint-pale);}
+.btn-ghost{background:var(--warm);color:var(--text-muted);}
+.btn-ghost:hover{background:var(--sand);color:var(--text);}
+.btn-danger{background:#c0392b;color:white;}
+.btn-danger:hover{background:#a93226;}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-full{width:100%;}
+
+/* MAIN APP */
+#mainApp{display:none;}
+#mainApp.visible{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;background:var(--forest);display:flex;flex-direction:column;padding:28px 0;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s ease;}
+.sidebar-logo{padding:0 22px 22px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px;}
+.logo-mark{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:var(--mint);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{font-family:'DM Serif Display',serif;font-size:20px;color:var(--white);}
+.role-badge{margin-top:7px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;color:rgba(255,255,255,.65);}
+.role-badge.admin-badge{background:rgba(212,132,90,.25);color:var(--terracotta-light);}
+.nav-section{padding:0 12px;flex:1;overflow-y:auto;}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:7px 12px 4px;margin-top:5px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;color:rgba(255,255,255,.6);font-size:13.5px;font-weight:500;margin-bottom:2px;}
+.nav-item:hover{background:rgba(255,255,255,.08);color:var(--white);}
+.nav-item.active{background:var(--mint);color:var(--forest);font-weight:700;box-shadow:0 4px 16px rgba(126,206,196,.3);}
+.nav-icon{font-size:15px;width:20px;text-align:center;}
+.nav-badge-pill{margin-left:auto;background:var(--terracotta);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sidebar-footer{padding:12px 12px 0;border-top:1px solid rgba(255,255,255,.1);margin-top:10px;}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(255,255,255,.07);cursor:pointer;transition:background .2s;}
+.user-card:hover{background:rgba(255,255,255,.12);}
+.u-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--mint-light),var(--terracotta-light));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--forest);flex-shrink:0;}
+.u-name{font-size:12.5px;font-weight:600;color:var(--white);}
+.u-role{font-size:11px;color:rgba(255,255,255,.4);}
+.logout-btn{display:flex;align-items:center;gap:9px;padding:9px 13px;margin-top:5px;border-radius:var(--radius-sm);cursor:pointer;color:rgba(255,100,100,.7);font-size:13px;font-weight:500;transition:all .2s;}
+.logout-btn:hover{background:rgba(255,80,80,.12);color:#ff7070;}
+
+/* TOPBAR */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--white);border-bottom:1px solid rgba(62,107,94,.08);padding:0 30px;height:64px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;}
+.page-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--dark);flex:1;}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--cream);border:1.5px solid var(--sand);border-radius:50px;padding:8px 15px;width:230px;transition:all .2s;}
+.search-bar:focus-within{border-color:var(--mint);box-shadow:0 0 0 3px rgba(126,206,196,.2);}
+.search-bar input{border:none;background:transparent;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);width:100%;}
+.search-bar input::placeholder{color:var(--text-muted);}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--sand);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;position:relative;}
+.icon-btn:hover{background:var(--mint-pale);border-color:var(--mint);}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--terracotta);border-radius:50%;border:1.5px solid var(--white);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse{animation:pulse 2s infinite;}
+
+/* CONTENT */
+.content{padding:24px 28px;flex:1;}
+.tabs{display:flex;gap:3px;background:var(--warm);border-radius:12px;padding:4px;width:fit-content;margin-bottom:22px;flex-wrap:wrap;}
+.tab{padding:7px 15px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-muted);transition:all .2s;border:none;background:transparent;font-family:'DM Sans',sans-serif;}
+.tab.active{background:var(--white);color:var(--forest);font-weight:600;box-shadow:var(--shadow-sm);}
+.tab:hover:not(.active){color:var(--text);}
+.panel{display:none;animation:fadeUp .3s ease;}
+.panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);border:1px solid rgba(62,107,94,.06);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--dark);}
+.card-action{font-size:12px;color:var(--mint);font-weight:600;cursor:pointer;transition:color .2s;}
+.card-action:hover{color:var(--forest);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);border:1px solid rgba(62,107,94,.06);transition:transform .2s,box-shadow .2s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.stat-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:11px;}
+.icon-mint{background:var(--mint-pale);}
+.icon-warm{background:#fde8d8;}
+.icon-sand{background:#f0e8d8;}
+.icon-soft{background:#e8f0fd;}
+.stat-label{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:7px;}
+.stat-value{font-family:'DM Serif Display',serif;font-size:30px;color:var(--dark);line-height:1;margin-bottom:6px;}
+.stat-sub{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.pill-green{background:#d4f4e8;color:#2d7a56;}
+.pill-orange{background:#fde8d8;color:#c05a1f;}
+.pill-blue{background:#d8ecff;color:#1e5ba8;}
+.pill-purple{background:#ede8ff;color:#5b3bb5;}
+.pill-red{background:#ffe0e0;color:#a02020;}
+
+/* SCHEDULE */
+.schedule-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;border-left:3px solid var(--mint);background:var(--mint-pale);transition:transform .15s;margin-bottom:8px;}
+.schedule-item:hover{transform:translateX(3px);}
+.schedule-item.warm{border-left-color:var(--terracotta);background:#fef4ee;}
+.schedule-item.soft{border-left-color:#8b9fe8;background:#eef0fd;}
+.sch-time{font-size:11px;font-weight:600;color:var(--text-muted);min-width:48px;}
+.sch-name{font-size:13px;font-weight:600;color:var(--dark);}
+.sch-room{font-size:11px;color:var(--text-muted);}
+.sch-tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--white);color:var(--forest);margin-left:auto;white-space:nowrap;}
+
+/* COURSES */
+.courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.course-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid rgba(62,107,94,.06);transition:all .25s;cursor:pointer;}
+.course-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.course-banner{height:76px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+.banner-mint{background:linear-gradient(135deg,var(--mint-pale),var(--mint-light));}
+.banner-warm{background:linear-gradient(135deg,#fde8d8,var(--terracotta-light));}
+.banner-sand{background:linear-gradient(135deg,#f5f0e4,var(--sand));}
+.banner-soft{background:linear-gradient(135deg,#e8edff,#c5d0ff);}
+.banner-rose{background:linear-gradient(135deg,#ffe8e8,#ffbcbc);}
+.banner-sage{background:linear-gradient(135deg,#e8f5ec,#b8dfc2);}
+.course-body{padding:13px;}
+.course-code{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mint);margin-bottom:3px;}
+.course-name{font-size:13px;font-weight:600;color:var(--dark);margin-bottom:4px;line-height:1.3;}
+.course-prof{font-size:11px;color:var(--text-muted);margin-bottom:9px;}
+.course-meta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.meta-chip{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;}
+.chip-mint{background:var(--mint-pale);color:var(--forest);}
+.chip-gray{background:var(--warm);color:var(--text-muted);}
+.course-footer{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid rgba(62,107,94,.07);}
+.seats-info{font-size:11px;color:var(--text-muted);}
+.seats-count{font-weight:700;color:var(--forest);}
+.progress-bar{height:4px;background:var(--warm);border-radius:4px;margin-top:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;background:var(--mint);transition:width .5s;}
+.progress-fill.warn{background:var(--terracotta-light);}
+.progress-fill.danger{background:var(--terracotta);}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);padding:9px 12px;border-bottom:1.5px solid var(--warm);}
+td{padding:11px 12px;border-bottom:1px solid rgba(62,107,94,.05);font-size:13px;}
+tr:hover td{background:var(--mint-pale);}
+tr:last-child td{border-bottom:none;}
+.s-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.av1{background:var(--mint-pale);color:var(--forest);}
+.av2{background:#fde8d8;color:#a04010;}
+.av3{background:#e8edff;color:#3b4bcc;}
+.av4{background:#f5e8ff;color:#6b24b5;}
+.av5{background:#e8f5ec;color:#2d7a56;}
+.av6{background:#fff0e4;color:#c06010;}
+.status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;}
+.st-enrolled{background:#d4f4e8;color:#2d7a56;}
+.st-waitlist{background:#fde8d8;color:#c05a1f;}
+.st-dropped{background:#f0e8e8;color:#a03030;}
+.st-pending{background:#f0f0d8;color:#7a7a20;}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.dot-green{background:#4caf80;}
+.dot-orange{background:var(--terracotta);}
+.dot-gray{background:var(--sand);}
+
+/* UPCOMING */
+.upcoming-card{background:linear-gradient(135deg,var(--forest),#2a5248);border-radius:var(--radius);padding:18px;color:white;position:relative;overflow:hidden;}
+.upcoming-card::before{content:'';position:absolute;top:-30px;right:-30px;width:110px;height:110px;background:rgba(255,255,255,.05);border-radius:50%;}
+.uc-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.55;margin-bottom:4px;}
+.uc-title{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:3px;}
+.uc-sub{font-size:11px;opacity:.6;margin-bottom:11px;}
+.uc-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px;}
+.uc-chip{background:rgba(255,255,255,.12);font-size:11px;padding:3px 9px;border-radius:20px;}
+.uc-btn{background:var(--mint);color:var(--forest);font-size:12px;font-weight:700;padding:7px 14px;border-radius:20px;border:none;cursor:pointer;transition:all .2s;}
+.uc-btn:hover{background:var(--mint-light);}
+
+/* REPORTS */
+.report-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px;}
+.rstat{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);text-align:center;border:1px solid rgba(62,107,94,.06);}
+.rstat-val{font-family:'DM Serif Display',serif;font-size:34px;color:var(--forest);}
+.rstat-label{font-size:12px;color:var(--text-muted);margin-top:3px;}
+.bar-chart{display:flex;flex-direction:column;gap:9px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-label{font-size:12px;color:var(--text-muted);min-width:78px;text-align:right;}
+.bar-track{flex:1;height:22px;background:var(--warm);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:white;transition:width .8s cubic-bezier(.34,1.56,.64,1);min-width:24px;}
+.bar-count{font-size:12px;font-weight:600;color:var(--text-muted);min-width:28px;}
+
+/* PROFILE */
+.profile-hero{background:linear-gradient(135deg,var(--forest),#2a5248);border-radius:var(--radius-lg);padding:24px;display:flex;gap:20px;align-items:center;margin-bottom:16px;color:white;position:relative;overflow:hidden;}
+.profile-hero::after{content:'';position:absolute;top:-50px;right:-50px;width:170px;height:170px;background:rgba(126,206,196,.15);border-radius:50%;}
+.p-avatar{width:74px;height:74px;border-radius:18px;background:linear-gradient(135deg,var(--mint-light),var(--terracotta-light));display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:28px;color:var(--forest);border:3px solid rgba(255,255,255,.3);flex-shrink:0;z-index:1;}
+.p-details{z-index:1;}
+.p-name{font-family:'DM Serif Display',serif;font-size:23px;margin-bottom:3px;}
+.p-id{font-size:12px;opacity:.6;margin-bottom:9px;}
+.p-tags{display:flex;gap:7px;flex-wrap:wrap;}
+.p-tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:3px 10px;border-radius:20px;font-size:11px;}
+.gpa-showcase{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px;}
+.gpa-card{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);text-align:center;}
+.gpa-val{font-family:'DM Serif Display',serif;font-size:34px;color:var(--forest);}
+.gpa-lbl{font-size:12px;color:var(--text-muted);margin-top:3px;}
+
+/* REG FORM */
+.reg-form{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+
+/* ACCESS DENIED */
+.access-denied{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;}
+.access-denied .ad-icon{font-size:50px;margin-bottom:13px;}
+.access-denied h3{font-family:'DM Serif Display',serif;font-size:21px;color:var(--dark);margin-bottom:7px;}
+.access-denied p{font-size:13px;color:var(--text-muted);max-width:280px;line-height:1.6;}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--dark);color:white;padding:12px 16px;border-radius:11px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards;max-width:290px;}
+.toast.success{background:var(--forest);border-left:4px solid var(--mint);}
+.toast.error{background:#7a2020;border-left:4px solid var(--terracotta);}
+.toast.info{background:#1a3560;border-left:4px solid #6090e8;}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(30,45,42,.5);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;animation:mfadeIn .2s ease;}
+@keyframes mfadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:450px;box-shadow:var(--shadow-lg);animation:slideUp .25s ease;}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--dark);}
+.modal-close{background:var(--warm);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.modal-close:hover{background:var(--sand);}
+
+/* MISC */
+.flex-between{display:flex;align-items:center;justify-content:space-between;}
+.text-muted{color:var(--text-muted);font-size:13px;}
+.divider{height:1px;background:rgba(62,107,94,.07);margin:11px 0;}
+.mb-16{margin-bottom:16px;}
+.filter-btn.active-filter{background:var(--forest)!important;color:white!important;}
+.hamburger{display:none;background:var(--white);border:1.5px solid var(--sand);width:38px;height:38px;border-radius:10px;cursor:pointer;align-items:center;justify-content:center;font-size:18px;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.stats-row{grid-template-columns:1fr 1fr;}.courses-grid{grid-template-columns:1fr 1fr;}.grid-2,.grid-3{grid-template-columns:1fr;}.report-stat-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.main{margin-left:0;}.hamburger{display:flex;}.stats-row{grid-template-columns:1fr 1fr;}.courses-grid{grid-template-columns:1fr;}.content{padding:16px 13px;}.topbar{padding:0 13px;}.search-bar{display:none;}.reg-form{grid-template-columns:1fr;}.gpa-showcase{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.stats-row{grid-template-columns:1fr;}.gpa-showcase{grid-template-columns:1fr;}.report-stat-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🎓</div>
+      <div>
+        <div class="login-logo-text">Academix</div>
+        <div class="login-sub">University Course Registration Portal</div>
+      </div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-desc">Choose your role and sign in to continue.</div>
+
+    <div class="login-roles">
+      <div class="role-card selected" id="roleStudent" onclick="selectRole('student')">
+        <div class="role-icon">🎒</div>
+        <div class="role-name">Student</div>
+        <div class="role-hint">View &amp; register courses</div>
+      </div>
+      <div class="role-card" id="roleAdmin" onclick="selectRole('admin')">
+        <div class="role-icon">🛡️</div>
+        <div class="role-name">Admin</div>
+        <div class="role-hint">Manage all records</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Username / Student ID</label>
+      <input class="form-input" id="loginUser" placeholder="e.g. CS2024001 or admin" autocomplete="off">
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <div class="login-hint" id="loginHint">
+      <strong>Student demo:</strong> ID = <code>CS2024001</code> &nbsp;·&nbsp; Password = <code>student123</code><br>
+      <strong>Admin demo:</strong> ID = <code>admin</code> &nbsp;·&nbsp; Password = <code>admin123</code>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In →</button>
+    <div id="loginError" style="color:#c0392b;font-size:12px;margin-top:10px;text-align:center;display:none;">❌ Invalid credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🎓</div>
+        <span class="logo-text">Academix</span>
+      </div>
+      <div class="role-badge" id="sidebarRoleBadge">🎒 Student</div>
+    </div>
+    <nav class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="showPanel('dashboard');setActive(this)">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" id="nav-courses" onclick="showPanel('courses');setActive(this)">
+        <span class="nav-icon">📚</span> Browse Courses
+        <span class="nav-badge-pill" id="courseCount">9</span>
+      </div>
+      <div class="nav-item" id="nav-register" onclick="showPanel('register');setActive(this)">
+        <span class="nav-icon">✏️</span> Register
+      </div>
+      <div class="nav-item" id="nav-schedule" onclick="showPanel('schedule');setActive(this)">
+        <span class="nav-icon">📅</span> My Schedule
+      </div>
+      <div class="nav-label" style="margin-top:8px;">Academic</div>
+      <div class="nav-item" id="nav-students" onclick="showPanel('students');setActive(this)">
+        <span class="nav-icon">👥</span> Students
+      </div>
+      <div class="nav-item" id="nav-reports" onclick="showPanel('reports');setActive(this)">
+        <span class="nav-icon">📊</span> Reports
+      </div>
+      <div class="nav-item" id="nav-profile" onclick="showPanel('profile');setActive(this)">
+        <span class="nav-icon">👤</span> My Profile
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="showPanel('profile');setActive(document.getElementById('nav-profile'))">
+        <div class="u-avatar" id="sidebarAvatar">MR</div>
+        <div>
+          <div class="u-name" id="sidebarName">Mithun Roy</div>
+          <div class="u-role" id="sidebarRole">Student</div>
+        </div>
+      </div>
+      <div class="logout-btn" onclick="confirmLogout()">
+        <span style="font-size:16px;">🚪</span> Sign Out
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Search courses, students..." oninput="handleSearch(this.value)">
+      </div>
+      <button class="icon-btn" onclick="showToast('📅 Add/Drop closes Feb 28','info')">📅</button>
+      <button class="icon-btn" onclick="showToast('🔔 3 new notifications','info')">
+        🔔<span class="notif-dot pulse"></span>
+      </button>
+      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--mint-light),var(--terracotta-light));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--forest);cursor:pointer;flex-shrink:0;" id="topbarAvatar" onclick="showPanel('profile');setActive(document.getElementById('nav-profile'))">MR</div>
+    </header>
+
+    <div class="content">
+      <div class="tabs">
+        <button class="tab active" onclick="showPanel('dashboard');switchTab(this)">Overview</button>
+        <button class="tab" onclick="showPanel('courses');switchTab(this)">Courses</button>
+        <button class="tab" onclick="showPanel('register');switchTab(this)">Register</button>
+        <button class="tab" onclick="showPanel('students');switchTab(this)">Students</button>
+        <button class="tab" onclick="showPanel('reports');switchTab(this)">Reports</button>
+        <button class="tab" onclick="showPanel('profile');switchTab(this)">Profile</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-row" id="dashStats"></div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Today's Schedule</div>
+              <span class="card-action" onclick="showPanel('schedule');setActive(document.getElementById('nav-schedule'))">See all →</span>
+            </div>
+            <div class="schedule-item"><div class="sch-time">9:00 AM</div><div><div class="sch-name">Object-Oriented Programming</div><div class="sch-room">📍 Hall B-204 · Prof. Sharma</div></div><div class="sch-tag">CS201</div></div>
+            <div class="schedule-item warm"><div class="sch-time">11:30 AM</div><div><div class="sch-name">Discrete Mathematics</div><div class="sch-room">📍 Room 101 · Prof. Gupta</div></div><div class="sch-tag" style="color:#a04010">MA301</div></div>
+            <div class="schedule-item soft"><div class="sch-time">2:00 PM</div><div><div class="sch-name">Database Systems Lab</div><div class="sch-room">📍 Lab 3 · Prof. Verma</div></div><div class="sch-tag" style="color:#3b4bcc">CS305</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <div class="upcoming-card">
+              <div class="uc-label">Next Deadline</div>
+              <div class="uc-title">Mid-semester Exams</div>
+              <div class="uc-sub">March 10 – 17 · All branches</div>
+              <div class="uc-meta"><span class="uc-chip">⏰ 12 days left</span><span class="uc-chip">5 subjects</span></div>
+              <button class="uc-btn" onclick="showToast('📋 Schedule downloaded!','success')">Download Schedule</button>
+            </div>
+            <div class="card" style="padding:15px;">
+              <div class="card-header" style="margin-bottom:9px;">
+                <div class="card-title" style="font-size:15px;">Add/Drop Window</div>
+                <span class="pill pill-orange">Feb 28</span>
+              </div>
+              <div class="text-muted" style="font-size:12px;line-height:1.6;">Last date to register or drop courses for Spring 2025.</div>
+              <button class="btn btn-outline btn-sm" style="margin-top:11px;width:100%;" onclick="showPanel('register');setActive(document.getElementById('nav-register'))">Go to Registration →</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Attendance Overview</div>
+              <div style="display:flex;gap:11px;">
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted)"><div style="width:8px;height:8px;border-radius:50%;background:var(--mint)"></div>Present</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted)"><div style="width:8px;height:8px;border-radius:50%;background:var(--terracotta-light)"></div>Absent</div>
+              </div>
+            </div>
+            <div id="attChart" style="display:flex;align-items:flex-end;gap:5px;height:95px;"></div>
+            <div id="attLabels" style="display:flex;margin-top:6px;"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My Enrolled Courses</div>
+              <span class="card-action" onclick="showPanel('courses');setActive(document.getElementById('nav-courses'))">Browse →</span>
+            </div>
+            <div id="myCoursesList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COURSES -->
+      <div class="panel" id="panel-courses">
+        <div class="flex-between mb-16" style="flex-wrap:wrap;gap:9px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm filter-btn active-filter" onclick="filterCourses('all',this)">All</button>
+            <button class="btn btn-ghost btn-sm filter-btn" onclick="filterCourses('CS',this)">CS</button>
+            <button class="btn btn-ghost btn-sm filter-btn" onclick="filterCourses('MA',this)">Maths</button>
+            <button class="btn btn-ghost btn-sm filter-btn" onclick="filterCourses('PH',this)">Physics</button>
+            <button class="btn btn-ghost btn-sm filter-btn" onclick="filterCourses('EC',this)">Electronics</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addCourseBtn" onclick="openModal('addCourseModal')">＋ Add Course</button>
+        </div>
+        <div class="courses-grid" id="coursesGrid"></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="panel" id="panel-register">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Course Registration</div>
+              <span class="pill pill-orange">Add/Drop Open</span>
+            </div>
+            <div class="reg-form">
+              <div class="form-group"><label class="form-label">Student ID</label><input class="form-input" id="regStudentId" value="CS2024001"></div>
+              <div class="form-group"><label class="form-label">Semester</label><select class="form-input"><option>Spring 2025</option><option>Fall 2025</option><option>Summer 2025</option></select></div>
+              <div class="form-group full"><label class="form-label">Select Course</label>
+                <select class="form-input" id="regCourse">
+                  <option value="">— Choose a course —</option>
+                  <option value="CS201">CS201 · OOP (3 cr)</option>
+                  <option value="CS305">CS305 · Database Systems (4 cr)</option>
+                  <option value="CS401">CS401 · Machine Learning (3 cr)</option>
+                  <option value="MA301">MA301 · Discrete Maths (3 cr)</option>
+                  <option value="MA205">MA205 · Linear Algebra (3 cr)</option>
+                  <option value="PH201">PH201 · Quantum Physics (3 cr)</option>
+                  <option value="CS210">CS210 · Data Structures (3 cr)</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Section</label><select class="form-input"><option>Section A</option><option>Section B</option><option>Section C</option></select></div>
+              <div class="form-group"><label class="form-label">Preferred Timing</label><select class="form-input"><option>Morning (8–12)</option><option>Afternoon (12–4)</option><option>Evening (4–8)</option></select></div>
+              <div class="form-group full"><label class="form-label">Notes (optional)</label><textarea class="form-input" style="height:68px;resize:vertical;line-height:1.5" placeholder="Prerequisite waiver or special requests..."></textarea></div>
+              <div class="form-group full" style="flex-direction:row;gap:9px;">
+                <button class="btn btn-primary" style="flex:1" onclick="handleRegister()">✅ Register</button>
+                <button class="btn btn-outline" style="flex:1" onclick="handleDrop()">🗑️ Drop</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">Credit Summary</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="flex-between"><span class="text-muted">Currently Enrolled</span><strong>17 credits</strong></div>
+                <div class="flex-between"><span class="text-muted">Max Allowed</span><strong>24 credits</strong></div>
+                <div class="flex-between"><span class="text-muted">Remaining</span><strong style="color:var(--forest)">7 credits</strong></div>
+                <div class="divider"></div>
+                <div>
+                  <div class="flex-between" style="margin-bottom:5px;"><span style="font-size:12px;color:var(--text-muted)">Credit load</span><span style="font-size:12px;font-weight:700;color:var(--forest)">71%</span></div>
+                  <div class="progress-bar" style="width:100%;height:8px;border-radius:8px;"><div class="progress-fill" style="width:71%;height:8px;"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">Rules</div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.7;">
+                <div>✅ Max 24 credits per semester</div>
+                <div>✅ Prerequisites must be completed</div>
+                <div>✅ No time-slot clashes allowed</div>
+                <div>⚠️ Waitlist if seats are full</div>
+                <div>⚠️ Drop deadline: Feb 28, 2025</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">Recent Activity</div>
+              <div id="recentActivity"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCHEDULE -->
+      <div class="panel" id="panel-schedule">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Weekly Schedule · Spring 2025</div>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('📄 Schedule exported!','success')">Export PDF</button>
+          </div>
+          <div id="weeklySchedule"></div>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="panel" id="panel-students">
+        <div class="card">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+            <div class="card-title">All Students</div>
+            <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;">
+              <div class="search-bar" style="width:190px;display:flex;">
+                <span>🔍</span>
+                <input type="text" placeholder="Search..." oninput="filterStudents(this.value)">
+              </div>
+              <button class="btn btn-primary btn-sm" id="addStudentBtn" onclick="checkAdminThenOpen('addStudentModal')">＋ Add Student</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Student</th><th>ID</th><th>Department</th><th>Credits</th><th>GPA</th><th>Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="studentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="panel" id="panel-reports">
+        <div id="reportsContent"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="panel" id="panel-profile">
+        <div id="profileContent"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MODAL: Add Course -->
+<div class="modal-overlay" id="addCourseModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add New Course</div><button class="modal-close" onclick="closeModal('addCourseModal')">✕</button></div>
+    <div class="reg-form">
+      <div class="form-group"><label class="form-label">Course Code</label><input class="form-input" id="newCode" placeholder="e.g. CS401"></div>
+      <div class="form-group"><label class="form-label">Credits</label><input class="form-input" id="newCredits" type="number" value="3" min="1" max="6"></div>
+      <div class="form-group full"><label class="form-label">Course Name</label><input class="form-input" id="newName" placeholder="e.g. Machine Learning"></div>
+      <div class="form-group full"><label class="form-label">Professor</label><input class="form-input" id="newProf" placeholder="e.g. Prof. Kumar"></div>
+      <div class="form-group"><label class="form-label">Department</label><select class="form-input" id="newDept"><option>CS</option><option>MA</option><option>PH</option><option>EC</option></select></div>
+      <div class="form-group"><label class="form-label">Seats</label><input class="form-input" id="newSeats" type="number" value="60" min="10"></div>
+      <div class="form-group full"><button class="btn btn-primary btn-full" onclick="addCourse()">Create Course</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Student (admin only) -->
+<div class="modal-overlay" id="addStudentModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add New Student</div><button class="modal-close" onclick="closeModal('addStudentModal')">✕</button></div>
+    <div class="reg-form">
+      <div class="form-group full"><label class="form-label">Full Name</label><input class="form-input" id="newStudentName" placeholder="e.g. Arjun Kumar"></div>
+      <div class="form-group"><label class="form-label">Student ID</label><input class="form-input" id="newStudentId" placeholder="e.g. CS2024010"></div>
+      <div class="form-group"><label class="form-label">GPA</label><input class="form-input" id="newStudentGpa" type="number" placeholder="3.5" step="0.1" min="0" max="4"></div>
+      <div class="form-group full"><label class="form-label">Department</label><select class="form-input" id="newStudentDept"><option>Computer Science</option><option>Mathematics</option><option>Physics</option><option>Electronics</option></select></div>
+      <div class="form-group full"><button class="btn btn-primary btn-full" onclick="addStudent()">Add Student</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Logout confirm -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal" style="max-width:340px;text-align:center;">
+    <div style="font-size:44px;margin-bottom:10px;">🚪</div>
+    <div class="modal-title" style="text-align:center;margin-bottom:8px;">Sign Out?</div>
+    <div class="text-muted" style="margin-bottom:20px;line-height:1.6;">You'll be returned to the login screen.</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-ghost btn-full" onclick="closeModal('logoutModal')">Cancel</button>
+      <button class="btn btn-danger btn-full" onclick="doLogout()">Yes, Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: View Student -->
+<div class="modal-overlay" id="viewStudentModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="viewStudentTitle">Student Details</div><button class="modal-close" onclick="closeModal('viewStudentModal')">✕</button></div>
+    <div id="viewStudentBody"></div>
+  </div>
+</div>
+
+<!-- MODAL: Admin Access Warning -->
+<div class="modal-overlay" id="accessDeniedModal">
+  <div class="modal" style="max-width:340px;text-align:center;">
+    <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+    <div class="modal-title" style="text-align:center;margin-bottom:8px;">Admin Only</div>
+    <div class="text-muted" style="margin-bottom:20px;line-height:1.6;">This action is restricted to administrators. Please contact your registrar.</div>
+    <button class="btn btn-primary btn-full" onclick="closeModal('accessDeniedModal')">Got it</button>
+  </div>
+</div>
+
+<script>
+// ── AUTH ACCOUNTS ──
+const ACCOUNTS = {
+  'CS2024001':{ pass:'student123', role:'student', name:'Mithun Roy',   initials:'MR', dept:'Computer Science', year:'3rd Year', gpa:3.8, credits:17 },
+  'CS2024002':{ pass:'student123', role:'student', name:'Priya Nair',   initials:'PN', dept:'Computer Science', year:'2nd Year', gpa:3.6, credits:15 },
+  'MA2024001':{ pass:'student123', role:'student', name:'Rohan Mehta',  initials:'RM', dept:'Mathematics',      year:'2nd Year', gpa:3.2, credits:12 },
+  'admin':    { pass:'admin123',   role:'admin',   name:'Dr. S. Iyer',  initials:'SI', dept:'Administration',   year:'Faculty',  gpa:null, credits:null },
+};
+let currentUser = null;
+let selectedRole = 'student';
+
+function selectRole(role) {
+  selectedRole = role;
+  document.getElementById('roleStudent').classList.toggle('selected', role==='student');
+  document.getElementById('roleAdmin').classList.toggle('selected', role==='admin');
+  document.getElementById('loginHint').innerHTML = role==='admin'
+    ? '<strong>Admin demo:</strong> ID = <code>admin</code> &nbsp;·&nbsp; Password = <code>admin123</code>'
+    : '<strong>Student demo:</strong> ID = <code>CS2024001</code> &nbsp;·&nbsp; Password = <code>student123</code>';
+}
+
+function doLogin() {
+  const uid = document.getElementById('loginUser').value.trim();
+  const pwd = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const acc = ACCOUNTS[uid];
+  if (!acc || acc.pass !== pwd || acc.role !== selectedRole) {
+    err.style.display = 'block';
+    document.getElementById('loginPass').style.borderColor = '#c0392b';
+    return;
+  }
+  err.style.display = 'none';
+  document.getElementById('loginPass').style.borderColor = '';
+  currentUser = { ...acc, id: uid };
+  bootApp();
+}
+
+function bootApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.add('visible');
+
+  // sidebar identity
+  document.getElementById('sidebarName').textContent = currentUser.name;
+  document.getElementById('sidebarRole').textContent = currentUser.role==='admin' ? 'Administrator' : `Student · ${currentUser.dept.split(' ')[0]}`;
+  document.getElementById('sidebarAvatar').textContent = currentUser.initials;
+  document.getElementById('topbarAvatar').textContent = currentUser.initials;
+  const badge = document.getElementById('sidebarRoleBadge');
+  badge.textContent = currentUser.role==='admin' ? '🛡️ Admin' : '🎒 Student';
+  badge.classList.toggle('admin-badge', currentUser.role==='admin');
+
+  applyPermissions();
+  renderAll();
+  showPanel('dashboard');
+  setActive(document.getElementById('nav-dashboard'));
+  resetTabs();
+  setTimeout(()=>showToast(`👋 Welcome back, ${currentUser.name.split(' ')[0]}!`,'success'), 400);
+}
+
+function applyPermissions() {
+  const isAdmin = currentUser.role==='admin';
+  // Add course: admin only — student sees it grayed, admin sees it active
+  const acb = document.getElementById('addCourseBtn');
+  acb.style.display = isAdmin ? '' : 'none';
+}
+
+function checkAdminThenOpen(modalId) {
+  if (currentUser.role !== 'admin') { openModal('accessDeniedModal'); return; }
+  openModal(modalId);
+}
+
+function confirmLogout() { openModal('logoutModal'); }
+
+function doLogout() {
+  closeModal('logoutModal');
+  currentUser = null;
+  document.getElementById('mainApp').classList.remove('visible');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+// ── DATA ──
+const coursesData = [
+  {code:'CS201',name:'Object-Oriented Programming',prof:'Prof. S. Sharma',dept:'CS',credits:3,seats:60,enrolled:54,emoji:'💻',banner:'banner-mint',me:true},
+  {code:'CS305',name:'Database Systems',          prof:'Prof. R. Verma', dept:'CS',credits:4,seats:40,enrolled:40,emoji:'🗄️',banner:'banner-soft',me:true},
+  {code:'CS401',name:'Machine Learning',           prof:'Prof. P. Iyer',  dept:'CS',credits:3,seats:35,enrolled:29,emoji:'🤖',banner:'banner-sage',me:false},
+  {code:'MA301',name:'Discrete Mathematics',       prof:'Prof. A. Gupta', dept:'MA',credits:3,seats:80,enrolled:60,emoji:'🔢',banner:'banner-warm',me:true},
+  {code:'MA205',name:'Linear Algebra',             prof:'Prof. N. Singh', dept:'MA',credits:3,seats:60,enrolled:45,emoji:'📐',banner:'banner-sand',me:false},
+  {code:'PH201',name:'Quantum Physics',            prof:'Prof. D. Rao',   dept:'PH',credits:3,seats:50,enrolled:33,emoji:'⚛️',banner:'banner-rose',me:true},
+  {code:'CS210',name:'Data Structures',            prof:'Prof. K. Patel', dept:'CS',credits:3,seats:70,enrolled:70,emoji:'🌲',banner:'banner-soft',me:true},
+  {code:'EC301',name:'Digital Electronics',        prof:'Prof. M. Khan',  dept:'EC',credits:3,seats:45,enrolled:20,emoji:'🔌',banner:'banner-warm',me:false},
+  {code:'CS310',name:'Computer Networks',          prof:'Prof. S. Das',   dept:'CS',credits:3,seats:55,enrolled:48,emoji:'🌐',banner:'banner-mint',me:false},
+];
+
+let studentsData = [
+  {name:'Arjun Kumar', id:'CS2024001',dept:'Computer Science',credits:18,gpa:3.9,status:'enrolled',initials:'AK',av:'av1'},
+  {name:'Priya Nair',  id:'CS2024002',dept:'Computer Science',credits:15,gpa:3.6,status:'enrolled',initials:'PN',av:'av2'},
+  {name:'Rohan Mehta', id:'MA2024001',dept:'Mathematics',     credits:12,gpa:3.2,status:'waitlist',initials:'RM',av:'av3'},
+  {name:'Sneha Pillai',id:'CS2024003',dept:'Computer Science',credits:21,gpa:4.0,status:'enrolled',initials:'SP',av:'av4'},
+  {name:'Dev Sharma',  id:'PH2024001',dept:'Physics',         credits:9, gpa:2.9,status:'pending', initials:'DS',av:'av5'},
+  {name:'Anika Joshi', id:'CS2024004',dept:'Computer Science',credits:17,gpa:3.7,status:'enrolled',initials:'AJ',av:'av6'},
+  {name:'Karan Singh', id:'MA2024002',dept:'Mathematics',     credits:6, gpa:2.5,status:'dropped', initials:'KS',av:'av2'},
+];
+
+const attData = [
+  {label:'OOP',p:85,a:15},{label:'DBMS',p:90,a:10},{label:'ML',p:75,a:25},
+  {label:'Disc.M',p:95,a:5},{label:'Quantum',p:88,a:12},
+];
+
+let recentActivities = [
+  {action:'Registered',course:'CS201 · OOP',       time:'2 days ago',type:'success'},
+  {action:'Dropped',   course:'EC201 · Circuits',  time:'5 days ago',type:'error'},
+  {action:'Waitlisted',course:'CS401 · ML',         time:'1 week ago',type:'info'},
+];
+
+const courseHistory = [
+  {code:'CS101',name:'Intro to Programming', grade:'A',  credits:3,sem:'Fall 23'},
+  {code:'MA101',name:'Calculus I',            grade:'A-', credits:4,sem:'Fall 23'},
+  {code:'CS102',name:'Digital Logic',         grade:'B+', credits:3,sem:'Spring 24'},
+  {code:'CS201',name:'Data Structures',       grade:'A',  credits:3,sem:'Spring 24'},
+  {code:'MA201',name:'Probability & Stats',   grade:'A-', credits:3,sem:'Fall 24'},
+];
+
+const gradeColor={'A':'pill-green','A-':'pill-green','B+':'pill-blue','B':'pill-blue','B-':'pill-purple','C+':'pill-orange'};
+
+const weekSlots = [
+  {time:'9:00 AM', name:'OOP',             room:'Hall B-204',  code:'CS201',days:[0,2,4],color:''},
+  {time:'11:30 AM',name:'Discrete Maths',  room:'Room 101',    code:'MA301',days:[1,3],  color:'warm'},
+  {time:'2:00 PM', name:'Database Lab',    room:'Lab 3',       code:'CS305',days:[2,4],  color:'soft'},
+  {time:'10:00 AM',name:'Quantum Physics', room:'Physics Blk A',code:'PH201',days:[1,3,5],color:'warm'},
+  {time:'3:00 PM', name:'Data Structures', room:'Room 203',    code:'CS210',days:[0,2],  color:'soft'},
+];
+
+// ── RENDER ALL ──
+function renderAll() {
+  renderDashStats();
+  renderAttendance();
+  renderMyCourses();
+  renderRecentActivity();
+  renderCourses();
+  renderStudents();
+  renderSchedule();
+  renderReports();
+  renderProfile();
+}
+
+function renderDashStats() {
+  const isAdmin = currentUser.role==='admin';
+  const el = document.getElementById('dashStats');
+  if (isAdmin) {
+    el.innerHTML = `
+      <div class="stat-card"><div class="stat-icon icon-mint">👥</div><div class="stat-label">Total Students</div><div class="stat-value">${studentsData.length}</div><div class="stat-sub"><span class="pill pill-green">▲ 2 this week</span></div></div>
+      <div class="stat-card"><div class="stat-icon icon-warm">📚</div><div class="stat-label">Active Courses</div><div class="stat-value">${coursesData.length}</div><div class="stat-sub"><span class="pill pill-blue">Spring 2025</span></div></div>
+      <div class="stat-card"><div class="stat-icon icon-soft">✅</div><div class="stat-label">Registrations</div><div class="stat-value">127</div><div class="stat-sub"><span class="pill pill-orange">3 pending</span></div></div>
+      <div class="stat-card"><div class="stat-icon icon-sand">📊</div><div class="stat-label">Avg GPA</div><div class="stat-value">3.5</div><div class="stat-sub"><span class="pill pill-green">▲ 0.1</span> vs last sem</div></div>`;
+  } else {
+    el.innerHTML = `
+      <div class="stat-card"><div class="stat-icon icon-mint">📚</div><div class="stat-label">Enrolled Courses</div><div class="stat-value">5</div><div class="stat-sub"><span class="pill pill-green">▲ 1 new</span></div></div>
+      <div class="stat-card"><div class="stat-icon icon-warm">⏱️</div><div class="stat-label">Credit Hours</div><div class="stat-value">17</div><div class="stat-sub"><span class="pill pill-orange">7 left</span> of 24</div></div>
+      <div class="stat-card"><div class="stat-icon icon-soft">🎯</div><div class="stat-label">Current GPA</div><div class="stat-value">3.8</div><div class="stat-sub"><span class="pill pill-blue">▲ 0.2</span> vs last sem</div></div>
+      <div class="stat-card"><div class="stat-icon icon-sand">✅</div><div class="stat-label">Attendance</div><div class="stat-value">91%</div><div class="stat-sub"><span class="pill pill-green">On track</span></div></div>`;
+  }
+}
+
+function renderAttendance() {
+  const chart = document.getElementById('attChart');
+  const labels = document.getElementById('attLabels');
+  chart.innerHTML = attData.map(d => {
+    const h = d.p/100*80, ah = d.a/100*80;
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+      <div style="display:flex;gap:3px;align-items:flex-end;height:80px">
+        <div style="width:10px;border-radius:4px 4px 0 0;background:var(--mint);height:${h}px"></div>
+        <div style="width:10px;border-radius:4px 4px 0 0;background:var(--terracotta-light);height:${ah}px"></div>
+      </div></div>`;
+  }).join('');
+  labels.innerHTML = attData.map(d=>`<div style="font-size:10px;color:var(--text-muted);text-align:center;flex:1">${d.label}</div>`).join('');
+}
+
+function renderMyCourses() {
+  const mine = coursesData.filter(c=>c.me);
+  document.getElementById('myCoursesList').innerHTML = mine.length
+    ? mine.map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:var(--warm);border-radius:10px;margin-bottom:7px;">
+        <div><div style="font-size:13px;font-weight:600;color:var(--dark)">${c.emoji} ${c.name}</div><div style="font-size:11px;color:var(--text-muted)">${c.code} · ${c.credits} cr</div></div>
+        <span class="pill pill-green">${c.credits}cr</span></div>`).join('')
+    : '<div class="text-muted" style="padding:10px 0;text-align:center;">No courses enrolled yet.</div>';
+}
+
+function renderRecentActivity() {
+  const cm = {success:'st-enrolled',error:'st-dropped',info:'st-pending'};
+  document.getElementById('recentActivity').innerHTML = recentActivities.slice(0,4).map(a=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div><div style="font-size:13px;font-weight:500;color:var(--dark)">${a.action} · ${a.course}</div><div style="font-size:11px;color:var(--text-muted)">${a.time}</div></div>
+      <span class="status-badge ${cm[a.type]}">${a.action}</span>
+    </div>`).join('');
+}
+
+function renderCourses(filter='all') {
+  const list = filter==='all' ? coursesData : coursesData.filter(c=>c.dept===filter);
+  document.getElementById('coursesGrid').innerHTML = list.map(c=>{
+    const pct = Math.round(c.enrolled/c.seats*100);
+    const fc = pct>=100?'danger':pct>=80?'warn':'';
+    const seat = pct>=100?'🔴 Full':pct>=80?'🟡 Almost full':'🟢 Open';
+    const btn = c.me
+      ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();dropCourse('${c.code}')">Drop</button>`
+      : `<button class="btn btn-mint btn-sm" onclick="event.stopPropagation();enrollCourse('${c.code}')">Enroll</button>`;
+    return `<div class="course-card" onclick="showToast('ℹ️ ${c.name} · ${c.enrolled}/${c.seats} enrolled','info')">
+      <div class="course-banner ${c.banner}">${c.emoji}</div>
+      <div class="course-body">
+        <div class="course-code">${c.code}</div>
+        <div class="course-name">${c.name}</div>
+        <div class="course-prof">👤 ${c.prof}</div>
+        <div class="course-meta">
+          <span class="meta-chip chip-mint">${c.credits} Cr</span>
+          <span class="meta-chip chip-gray">${c.dept}</span>
+          ${c.me?'<span class="meta-chip" style="background:#d4f4e8;color:#2d7a56">✓ Enrolled</span>':''}
+        </div>
+        <div class="course-footer">
+          <div><div class="seats-info"><span class="seats-count">${c.enrolled}</span>/${c.seats} · ${seat}</div><div class="progress-bar"><div class="progress-fill ${fc}" style="width:${Math.min(pct,100)}%"></div></div></div>
+          ${btn}
+        </div>
+      </div></div>`;
+  }).join('');
+  document.getElementById('courseCount').textContent = coursesData.length;
+}
+
+function renderStudents(data=studentsData) {
+  const sm={enrolled:'st-enrolled',waitlist:'st-waitlist',dropped:'st-dropped',pending:'st-pending'};
+  const dm={enrolled:'dot-green',waitlist:'dot-orange',dropped:'dot-gray',pending:'dot-orange'};
+  const isAdmin = currentUser && currentUser.role==='admin';
+  document.getElementById('studentsBody').innerHTML = data.map(s=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:9px;"><div class="s-avatar ${s.av}">${s.initials}</div><div style="font-weight:600;color:var(--dark)">${s.name}</div></div></td>
+      <td style="font-weight:600;color:var(--forest);font-size:12px">${s.id}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${s.dept}</td>
+      <td><strong>${s.credits}</strong><span style="font-size:11px;color:var(--text-muted)"> cr</span></td>
+      <td><strong style="color:var(--forest)">${s.gpa}</strong></td>
+      <td><span class="status-badge ${sm[s.status]}"><span class="dot ${dm[s.status]}"></span>${s.status[0].toUpperCase()+s.status.slice(1)}</span></td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" onclick="viewStudent('${s.id}')">View</button>
+        ${isAdmin?`<button class="btn btn-sm" style="background:#fde8d8;color:#c05a1f;border-radius:50px;font-size:12px;font-weight:600;padding:6px 12px;border:none;cursor:pointer;" onclick="removeStudent('${s.id}')">Remove</button>`:''}
+      </td>
+    </tr>`).join('');
+}
+
+function renderSchedule(activeDay=2) {
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dates=[24,25,26,27,28,1,2];
+  const daysHtml = days.map((d,i)=>`
+    <div onclick="selectDay(${i})" id="daybtn-${i}" style="text-align:center;padding:8px 4px;border-radius:10px;cursor:pointer;border:1.5px solid ${i===activeDay?'var(--mint)':'transparent'};background:${i===activeDay?'var(--mint)':'transparent'};transition:all .2s;">
+      <div style="font-size:10px;font-weight:600;text-transform:uppercase;color:${i===activeDay?'var(--forest)':'var(--text-muted)'};">${d}</div>
+      <div style="font-size:17px;font-weight:700;color:${i===activeDay?'var(--forest)':'var(--text)'};margin-top:2px;">${dates[i]}</div>
+    </div>`).join('');
+  document.getElementById('weeklySchedule').innerHTML =
+    `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px;">${daysHtml}</div><div id="schedSlots"></div>`;
+  updateScheduleSlots(activeDay);
+}
+
+function updateScheduleSlots(day) {
+  const s = weekSlots.filter(x=>x.days.includes(day));
+  document.getElementById('schedSlots').innerHTML = s.length
+    ? s.map(x=>`<div class="schedule-item ${x.color}"><div class="sch-time">${x.time}</div><div><div class="sch-name">${x.name}</div><div class="sch-room">📍 ${x.room}</div></div><div class="sch-tag">${x.code}</div></div>`).join('')
+    : '<div class="text-muted" style="padding:14px 0;text-align:center;">No classes scheduled.</div>';
+}
+
+function selectDay(i) {
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dates=[24,25,26,27,28,1,2];
+  for (let j=0;j<7;j++) {
+    const btn=document.getElementById('daybtn-'+j);
+    if(!btn) continue;
+    btn.style.background = j===i?'var(--mint)':'transparent';
+    btn.style.borderColor = j===i?'var(--mint)':'transparent';
+    btn.children[0].style.color = j===i?'var(--forest)':'var(--text-muted)';
+    btn.children[1].style.color = j===i?'var(--forest)':'var(--text)';
+  }
+  updateScheduleSlots(i);
+}
+
+function renderReports() {
+  const el = document.getElementById('reportsContent');
+  if (!currentUser || currentUser.role !== 'admin') {
+    el.innerHTML = `<div class="access-denied"><div class="ad-icon">🔒</div><h3>Admin Access Only</h3><p>Reports are restricted to administrators. Please contact your department admin for access.</p></div>`;
+    return;
+  }
+  const enrolled  = studentsData.filter(s=>s.status==='enrolled').length;
+  const waitlist  = studentsData.filter(s=>s.status==='waitlist').length;
+  const dropped   = studentsData.filter(s=>s.status==='dropped').length;
+  const pending   = studentsData.filter(s=>s.status==='pending').length;
+  const avgGpa    = (studentsData.reduce((a,s)=>a+s.gpa,0)/studentsData.length).toFixed(2);
+  const totalRegs = coursesData.reduce((a,c)=>a+c.enrolled,0);
+  const fullC     = coursesData.filter(c=>c.enrolled>=c.seats).length;
+  const deptCount = {};
+  studentsData.forEach(s=>{ deptCount[s.dept]=(deptCount[s.dept]||0)+1; });
+  const maxDept   = Math.max(...Object.values(deptCount));
+  const deptCol   = {'Computer Science':'#7ecec4','Mathematics':'#f0b99a','Physics':'#b8dfc2','Electronics':'#c5d0ff'};
+
+  el.innerHTML = `
+    <div class="report-stat-grid">
+      <div class="rstat"><div class="rstat-val">${studentsData.length}</div><div class="rstat-label">Total Students</div></div>
+      <div class="rstat"><div class="rstat-val">${coursesData.length}</div><div class="rstat-label">Active Courses</div></div>
+      <div class="rstat"><div class="rstat-val">${totalRegs}</div><div class="rstat-label">Total Registrations</div></div>
+      <div class="rstat"><div class="rstat-val">${avgGpa}</div><div class="rstat-label">Average GPA</div></div>
+      <div class="rstat"><div class="rstat-val">${fullC}</div><div class="rstat-label">Full Courses</div></div>
+      <div class="rstat"><div class="rstat-val">91%</div><div class="rstat-label">Avg Attendance</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Enrollment Status</div></div>
+        <canvas id="donutCanvas" width="180" height="180" style="display:block;margin:0 auto 14px;"></canvas>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:flex;align-items:center;gap:7px;font-size:13px;"><div style="width:11px;height:11px;border-radius:50%;background:#4caf80;"></div>Enrolled: <strong>${enrolled}</strong></div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:13px;"><div style="width:11px;height:11px;border-radius:50%;background:var(--terracotta-light);"></div>Waitlist: <strong>${waitlist}</strong></div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:13px;"><div style="width:11px;height:11px;border-radius:50%;background:#ffcc66;"></div>Pending: <strong>${pending}</strong></div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:13px;"><div style="width:11px;height:11px;border-radius:50%;background:#e88;"></div>Dropped: <strong>${dropped}</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Students by Dept</div></div>
+        <div class="bar-chart">
+          ${Object.entries(deptCount).map(([dept,cnt])=>`
+            <div class="bar-row">
+              <div class="bar-label">${dept.split(' ')[0]}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt/maxDept*100)}%;background:${deptCol[dept]||'#7ecec4'}">${cnt}</div></div>
+              <div class="bar-count">${cnt}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Course Fill Rate</div></div>
+        <div class="bar-chart">
+          ${coursesData.slice(0,6).map(c=>{
+            const pct=Math.round(c.enrolled/c.seats*100);
+            const col=pct>=100?'#d4845a':pct>=80?'#f0b99a':'#7ecec4';
+            return `<div class="bar-row"><div class="bar-label">${c.code}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(pct,100)}%;background:${col}">${pct}%</div></div><div class="bar-count">${c.enrolled}</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">GPA Distribution</div></div>
+        <div class="bar-chart">
+          ${[['4.0','🌟',1],['3.5–3.9','⭐',2],['3.0–3.4','✅',2],['2.5–2.9','📊',1],['<2.5','⚠️',1]].map(([lbl,icon,cnt])=>`
+            <div class="bar-row">
+              <div class="bar-label">${lbl}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt/studentsData.length*100)}%;background:var(--mint)">${cnt}</div></div>
+              <div class="bar-count">${icon}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header"><div class="card-title">Export Reports</div></div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="showToast('📊 Enrollment CSV exported','success')">📊 Enrollment CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="showToast('👥 Student list exported','success')">👥 Student List PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="showToast('📈 GPA report exported','success')">📈 GPA Summary</button>
+        <button class="btn btn-outline btn-sm" onclick="showToast('🗓️ Attendance sheet exported','success')">🗓️ Attendance Sheet</button>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    const canvas = document.getElementById('donutCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const vals=[enrolled,waitlist,pending,dropped];
+    const colors=['#4caf80','#f0b99a','#ffcc66','#e88888'];
+    const total=vals.reduce((a,b)=>a+b,0);
+    let angle=-Math.PI/2;
+    ctx.clearRect(0,0,180,180);
+    vals.forEach((v,i)=>{
+      const s=(v/total)*2*Math.PI;
+      ctx.beginPath(); ctx.moveTo(90,90);
+      ctx.arc(90,90,75,angle,angle+s);
+      ctx.closePath(); ctx.fillStyle=colors[i]; ctx.fill();
+      angle+=s;
+    });
+    ctx.beginPath(); ctx.arc(90,90,45,0,2*Math.PI);
+    ctx.fillStyle='#fff'; ctx.fill();
+    ctx.fillStyle='#1e2d2a'; ctx.font='bold 20px serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(total,90,85);
+    ctx.font='11px sans-serif'; ctx.fillStyle='#7a9490';
+    ctx.fillText('students',90,102);
+  },120);
+}
+
+function renderProfile() {
+  const el = document.getElementById('profileContent');
+  if (!currentUser) return;
+  const isAdmin = currentUser.role==='admin';
+  if (isAdmin) {
+    el.innerHTML = `
+      <div class="profile-hero">
+        <div class="p-avatar">SI</div>
+        <div class="p-details">
+          <div class="p-name">Dr. S. Iyer</div>
+          <div class="p-id">admin · registrar@university.edu</div>
+          <div class="p-tags"><span class="p-tag">🛡️ Administrator</span><span class="p-tag">📋 Registrar Office</span></div>
+        </div>
+      </div>
+      <div class="gpa-showcase">
+        <div class="gpa-card"><div class="gpa-val">${studentsData.length}</div><div class="gpa-lbl">Students Managed</div></div>
+        <div class="gpa-card"><div class="gpa-val">${coursesData.length}</div><div class="gpa-lbl">Courses Active</div></div>
+        <div class="gpa-card"><div class="gpa-val">127</div><div class="gpa-lbl">Registrations</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:13px;">Admin Privileges</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div style="padding:11px;background:var(--mint-pale);border-radius:10px;font-size:13px;color:var(--forest)">✅ Add / Remove Students</div>
+          <div style="padding:11px;background:var(--mint-pale);border-radius:10px;font-size:13px;color:var(--forest)">✅ Create Courses</div>
+          <div style="padding:11px;background:var(--mint-pale);border-radius:10px;font-size:13px;color:var(--forest)">✅ View All Reports</div>
+          <div style="padding:11px;background:var(--mint-pale);border-radius:10px;font-size:13px;color:var(--forest)">✅ Override Registrations</div>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="profile-hero">
+        <div class="p-avatar">${currentUser.initials}</div>
+        <div class="p-details">
+          <div class="p-name">${currentUser.name}</div>
+          <div class="p-id">${currentUser.id} · ${currentUser.id.toLowerCase()}@university.edu</div>
+          <div class="p-tags">
+            <span class="p-tag">🎓 ${currentUser.year}</span>
+            <span class="p-tag">💻 ${currentUser.dept}</span>
+          </div>
+        </div>
+      </div>
+      <div class="gpa-showcase">
+        <div class="gpa-card"><div class="gpa-val">${currentUser.gpa}</div><div class="gpa-lbl">Current GPA</div></div>
+        <div class="gpa-card"><div class="gpa-val">91%</div><div class="gpa-lbl">Attendance</div></div>
+        <div class="gpa-card"><div class="gpa-val">5</div><div class="gpa-lbl">Courses</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:13px;">Course History</div>
+          ${courseHistory.map(c=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:var(--warm);border-radius:10px;margin-bottom:7px;">
+              <div><div style="font-size:13px;font-weight:600;color:var(--dark)">${c.code} · ${c.name}</div><div style="font-size:11px;color:var(--text-muted)">${c.sem} · ${c.credits} cr</div></div>
+              <span class="pill ${gradeColor[c.grade]||'pill-purple'}">${c.grade}</span>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:13px;">Academic Summary</div>
+          ${[['Credits Completed','72'],['In Progress','17 cr'],['Semester','5th'],['Program','B.Tech CSE'],['Advisor','Prof. S. Sharma'],['Graduation','May 2027']].map(([l,v])=>`
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(62,107,94,.07);">
+              <span style="font-size:13px;color:var(--text-muted)">${l}</span><strong style="font-size:13px">${v}</strong>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+}
+
+// ── INTERACTIONS ──
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const titles={dashboard:'Dashboard',courses:'Browse Courses',register:'Registration',schedule:'My Schedule',students:'All Students',reports:'Reports & Analytics',profile:'My Profile'};
+  document.getElementById('pageTitle').textContent = titles[name]||name;
+  if (window.innerWidth<=768) document.getElementById('sidebar').classList.remove('open');
+  if (name==='reports') renderReports();
+  if (name==='profile') renderProfile();
+}
+
+function setActive(el) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function switchTab(el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function resetTabs() {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+function filterCourses(dept, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active-filter'));
+  btn.classList.add('active-filter');
+  renderCourses(dept);
+}
+
+function filterStudents(q) {
+  renderStudents(studentsData.filter(s=>
+    s.name.toLowerCase().includes(q.toLowerCase())||
+    s.id.toLowerCase().includes(q.toLowerCase())||
+    s.dept.toLowerCase().includes(q.toLowerCase())
+  ));
+}
+
+function enrollCourse(code) {
+  const c=coursesData.find(x=>x.code===code);
+  if (!c) return;
+  if (c.me){showToast('Already enrolled!','info');return;}
+  if (c.enrolled>=c.seats){showToast(`${code} is full — added to waitlist.`,'info');return;}
+  c.me=true; c.enrolled++;
+  renderCourses(getCurFilter()); renderMyCourses();
+  showToast(`✅ Enrolled in ${c.code} · ${c.name}`,'success');
+}
+
+function dropCourse(code) {
+  const c=coursesData.find(x=>x.code===code);
+  if (!c) return;
+  c.me=false; c.enrolled=Math.max(0,c.enrolled-1);
+  renderCourses(getCurFilter()); renderMyCourses();
+  showToast(`Dropped ${code}.`,'info');
+}
+
+function getCurFilter() {
+  const a=document.querySelector('.filter-btn.active-filter');
+  if(!a) return 'all';
+  const t=a.textContent.trim();
+  return t==='All'?'all':t;
+}
+
+function handleRegister() {
+  const course=document.getElementById('regCourse').value;
+  if (!course){showToast('Select a course first.','error');return;}
+  showToast(`✅ Registered for ${course}!`,'success');
+  recentActivities.unshift({action:'Registered',course,time:'Just now',type:'success'});
+  renderRecentActivity();
+  document.getElementById('regCourse').value='';
+}
+
+function handleDrop() {
+  const course=document.getElementById('regCourse').value;
+  if (!course){showToast('Select a course to drop.','error');return;}
+  showToast(`Dropped ${course}.`,'info');
+  recentActivities.unshift({action:'Dropped',course,time:'Just now',type:'error'});
+  renderRecentActivity();
+  document.getElementById('regCourse').value='';
+}
+
+function viewStudent(id) {
+  const s=studentsData.find(x=>x.id===id);
+  if(!s) return;
+  const sm={enrolled:'st-enrolled',waitlist:'st-waitlist',dropped:'st-dropped',pending:'st-pending'};
+  document.getElementById('viewStudentTitle').textContent=s.name;
+  document.getElementById('viewStudentBody').innerHTML=`
+    <div style="display:flex;align-items:center;gap:13px;margin-bottom:18px;">
+      <div class="s-avatar ${s.av}" style="width:50px;height:50px;font-size:17px;border-radius:13px;">${s.initials}</div>
+      <div><div style="font-family:'DM Serif Display',serif;font-size:19px;color:var(--dark)">${s.name}</div>
+      <div style="font-size:12px;color:var(--text-muted)">${s.id} · ${s.dept}</div></div>
+    </div>
+    ${[['GPA',`<strong>${s.gpa}</strong>`],['Credits',`<strong>${s.credits} cr</strong>`],['Status',`<span class="status-badge ${sm[s.status]}">${s.status}</span>`],['Department',`<strong>${s.dept}</strong>`]].map(([l,v])=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(62,107,94,.07);">
+        <span style="font-size:13px;color:var(--text-muted)">${l}</span>${v}
+      </div>`).join('')}`;
+  openModal('viewStudentModal');
+}
+
+function removeStudent(id) {
+  if (currentUser.role!=='admin'){showToast('Admin only.','error');return;}
+  const s=studentsData.find(x=>x.id===id);
+  studentsData=studentsData.filter(x=>x.id!==id);
+  renderStudents(); renderDashStats();
+  showToast(`${s?s.name:'Student'} removed.`,'info');
+}
+
+function addCourse() {
+  if (currentUser.role!=='admin'){showToast('Admin only.','error');return;}
+  const code=document.getElementById('newCode').value.trim();
+  const name=document.getElementById('newName').value.trim();
+  const prof=document.getElementById('newProf').value.trim();
+  const credits=parseInt(document.getElementById('newCredits').value)||3;
+  const seats=parseInt(document.getElementById('newSeats').value)||60;
+  const dept=document.getElementById('newDept').value;
+  if (!code||!name||!prof){showToast('Fill all required fields.','error');return;}
+  const emojis={CS:'💻',MA:'🔢',PH:'⚛️',EC:'🔌'};
+  const banners={CS:'banner-mint',MA:'banner-warm',PH:'banner-rose',EC:'banner-sand'};
+  coursesData.push({code,name,prof,dept,credits,seats,enrolled:0,emoji:emojis[dept]||'📚',banner:banners[dept]||'banner-soft',me:false});
+  renderCourses(getCurFilter()); renderDashStats();
+  closeModal('addCourseModal');
+  showToast(`Course ${code} created!`,'success');
+  ['newCode','newName','newProf'].forEach(id=>document.getElementById(id).value='');
+}
+
+function addStudent() {
+  if (currentUser.role!=='admin'){showToast('Admin only.','error');return;}
+  const name=document.getElementById('newStudentName').value.trim();
+  const id=document.getElementById('newStudentId').value.trim();
+  const gpa=parseFloat(document.getElementById('newStudentGpa').value)||0;
+  const dept=document.getElementById('newStudentDept').value;
+  if (!name||!id){showToast('Name and ID are required.','error');return;}
+  const avs=['av1','av2','av3','av4','av5','av6'];
+  studentsData.push({name,id,dept,credits:0,gpa,status:'pending',initials:name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(),av:avs[studentsData.length%6]});
+  renderStudents(); renderDashStats();
+  closeModal('addStudentModal');
+  showToast(`${name} added!`,'success');
+  ['newStudentName','newStudentId','newStudentGpa'].forEach(i=>document.getElementById(i).value='');
+}
+
+function handleSearch(q) {
+  if (!q) return;
+  const match=coursesData.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.code.toLowerCase().includes(q.toLowerCase()));
+  if (match.length) showToast(`🔍 Found ${match.length} course(s) for "${q}"`,'info');
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+});
+
+function showToast(msg,type='success'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+</script>
+</body>
+</html>
