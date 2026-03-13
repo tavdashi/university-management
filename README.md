@@ -1,2 +1,2 @@
 # university-management
-Interactive University Management System
+Academix is a fully functional University Course Registration Portal developed as a single-file web application using HTML5, CSS3, and vanilla JavaScript (ES6+). The system models real-world university entities — Students, Courses, Registrations, and Administrators — as structured objects, demonstrating all five pillars of Object-Oriented Programming: Encapsulation, Abstraction, Inheritance, Polymorphism, and Object Association. Key features include role-based authentication (Student vs. Admin), dynamic CRUD operations on in-memory data structures, a course browser with real-time seat tracking, weekly schedule management, and an admin analytics dashboard with a Canvas-drawn donut chart. 
